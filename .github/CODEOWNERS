@@ -1,0 +1,8 @@
+.github/ @kolloko2
+tests/ @kolloko2
+Makefile @kolloko2
+pyproject.toml @kolloko2
+Dockerfile @kolloko2
+compose*.yaml @kolloko2
+infra/ @kolloko2
+scripts/ @kolloko2

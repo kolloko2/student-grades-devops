@@ -1,0 +1,7 @@
+grades_environment: staging
+grades_version: lab7
+grades_app_ip: 192.168.77.10
+grades_db_ip: 192.168.77.11
+grades_source_revision: main
+grades_migration_revision: '004'
+grades_virtualbox_workaround: true

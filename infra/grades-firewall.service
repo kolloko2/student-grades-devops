@@ -1,0 +1,9 @@
+[Unit]
+Description=Student Grades host firewall
+After=network.target docker.service netfilter-persistent.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/grades-firewall
+[Install]
+WantedBy=multi-user.target
