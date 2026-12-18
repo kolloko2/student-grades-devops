@@ -106,3 +106,12 @@ class StudentSummary(BaseModel):
     passed_items: int
     academic_debts: int
     gpa: float | None
+
+
+class GroupStats(BaseModel):
+    group_id: int
+    code: str
+    students_count: int
+    total_grades: int
+    active_debts: int
+    average_gpa: float | None

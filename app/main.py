@@ -19,6 +19,7 @@ from app.schemas import (
     GradeRead,
     GroupCreate,
     GroupRead,
+    GroupStats,
     StudentCreate,
     StudentRead,
     StudentSummary,
@@ -113,6 +114,40 @@ def create_group(
 @app.get("/groups", response_model=list[GroupRead], tags=["groups"])
 def list_groups(db: Session = Depends(get_db)):
     return db.scalars(select(StudentGroup).order_by(StudentGroup.code)).all()
+
+
+@app.get("/groups/{group_id}/stats", response_model=GroupStats, tags=["groups"])
+def group_stats(group_id: int, db: Session = Depends(get_db)):
+    group = db.get(StudentGroup, group_id)
+    if group is None:
+        raise HTTPException(status_code=404, detail="Учебная группа не найдена")
+    student_ids = list(db.scalars(select(Student.id).where(Student.group_id == group_id)).all())
+    if not student_ids:
+        return GroupStats(
+            group_id=group.id,
+            code=group.code,
+            students_count=0,
+            total_grades=0,
+            active_debts=0,
+            average_gpa=None,
+        )
+    grades = db.scalars(select(Grade).where(Grade.student_id.in_(student_ids))).all()
+    best_by_pair: dict[tuple[int, int], int] = {}
+    for record in grades:
+        key = (record.student_id, record.curriculum_item_id)
+        prev = best_by_pair.get(key)
+        if prev is None or record.score > prev:
+            best_by_pair[key] = record.score
+    active_debts = sum(1 for score in best_by_pair.values() if score == 2)
+    avg_gpa = round(sum(best_by_pair.values()) / len(best_by_pair), 2) if best_by_pair else None
+    return GroupStats(
+        group_id=group.id,
+        code=group.code,
+        students_count=len(student_ids),
+        total_grades=len(grades),
+        active_debts=active_debts,
+        average_gpa=avg_gpa,
+    )
 
 
 @app.post("/students", response_model=StudentRead, status_code=status.HTTP_201_CREATED, tags=["students"])
