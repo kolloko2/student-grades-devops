@@ -1,0 +1,59 @@
+- name: Create runtime data directory
+  ansible.builtin.file:
+    path: /var/lib/grades
+    state: directory
+    owner: grades
+    group: grades
+    mode: '0750'
+- name: Fetch accepted application source
+  ansible.builtin.git:
+    repo: https://github.com/kolloko2/student-grades-devops.git
+    dest: /opt/grades
+    version: '{{ grades_source_revision }}'
+    update: true
+  notify: Restart application
+- name: Install application virtual environment
+  ansible.builtin.pip:
+    requirements: /opt/grades/requirements.txt
+    virtualenv: /opt/grades/.venv
+    virtualenv_command: python3 -m venv
+  notify: Restart application
+- name: Render application environment
+  ansible.builtin.template:
+    src: grades.env.j2
+    dest: /etc/grades/grades.env
+    group: grades
+    mode: '0640'
+  no_log: true
+  notify: Restart application
+- name: Inspect current migration
+  ansible.builtin.command: /opt/grades/.venv/bin/python -m alembic current
+  args:
+    chdir: /opt/grades
+  environment:
+    DATABASE_URL: 'postgresql+psycopg://grades:{{ grades_db_password }}@{{ grades_db_ip }}:5432/grades'
+  register: current_migration
+  changed_when: false
+  no_log: true
+- name: Apply required migrations
+  ansible.builtin.command: /opt/grades/.venv/bin/python -m alembic upgrade head
+  args:
+    chdir: /opt/grades
+  environment:
+    DATABASE_URL: 'postgresql+psycopg://grades:{{ grades_db_password }}@{{ grades_db_ip }}:5432/grades'
+  when: grades_migration_revision not in current_migration.stdout
+  no_log: true
+  changed_when: true
+  notify: Restart application
+- name: Install application service unit
+  ansible.builtin.copy:
+    src: ../grades.service
+    dest: /etc/systemd/system/grades.service
+    mode: '0644'
+  notify: Restart application
+- name: Enable application service
+  ansible.builtin.systemd_service:
+    name: grades
+    state: started
+    enabled: true
+    daemon_reload: true

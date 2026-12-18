@@ -1,0 +1,24 @@
+groups:
+  - name: grades
+    rules:
+      - alert: GradesUnavailable
+        expr: sum(up{job="grades"}) == 0 or absent(up{job="grades"})
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Student Grades API unavailable for one minute
+      - alert: GradesDatabaseUnavailable
+        expr: min(grades_database_up) == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Application cannot query its database
+      - alert: GradesReplicaDegraded
+        expr: sum(up{job="grades"}) < 2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Fewer than two application replicas are available

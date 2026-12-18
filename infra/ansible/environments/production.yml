@@ -1,0 +1,4 @@
+grades_environment: production
+grades_version: production
+grades_app_ip: 192.168.78.10
+grades_db_ip: 192.168.78.11

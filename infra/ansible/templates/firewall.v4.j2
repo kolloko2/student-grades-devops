@@ -1,0 +1,14 @@
+*filter
+:GRADES_MANAGED - [0:0]
+-F GRADES_MANAGED
+-A GRADES_MANAGED -i lo -j ACCEPT
+-A GRADES_MANAGED -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A GRADES_MANAGED -p tcp -s 10.0.2.2/32 --dport 22 -j ACCEPT
+-A GRADES_MANAGED -p tcp -s {{ grades_app_ip }}/32 --dport 22 -j ACCEPT
+{% if inventory_hostname in groups['database'] %}
+-A GRADES_MANAGED -p tcp -s {{ grades_app_ip }}/32 --dport 5432 -j ACCEPT
+{% else %}
+-A GRADES_MANAGED -p tcp --dport 8000 -j ACCEPT
+{% endif %}
+-A GRADES_MANAGED -j DROP
+COMMIT
