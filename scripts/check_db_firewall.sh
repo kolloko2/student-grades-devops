@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 ip netns delete probe 2>/dev/null || true
-ip link add probe0 link eth1 type ipvlan mode l2
+ip link add probe0 link enp0s8 type ipvlan mode l2
 ip netns add probe
 ip link set probe0 netns probe
 trap 'ip netns delete probe 2>/dev/null || true' EXIT

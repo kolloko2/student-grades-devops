@@ -110,3 +110,10 @@ def test_grade_rules_comment_and_summary(client, auth_headers):
 
     debts_list = client.get("/grades", params={"student_id": s1["id"], "debts_only": True}).json()
     assert len(debts_list) == 1
+
+    stats = client.get(f"/groups/{s1['group_id']}/stats")
+    assert stats.status_code == 200
+    assert stats.json()["students_count"] == 1
+    assert stats.json()["active_debts"] == 0
+    assert stats.json()["average_gpa"] == 4.5
+    assert client.get("/groups/99999/stats").status_code == 404
