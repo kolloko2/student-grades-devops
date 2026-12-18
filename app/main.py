@@ -261,7 +261,7 @@ def create_grade(
             Grade.curriculum_item_id == payload.curriculum_item_id,
         )
     )
-    if attempt_count >= get_settings().max_grade_attempts:
+    if attempt_count > get_settings().max_grade_attempts:
         raise HTTPException(
             status_code=409,
             detail="Превышен лимит попыток сдачи по дисциплине",
